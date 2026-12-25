@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sidhu Translator Dispatching – English ↔ Punjabi Live Translator</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="Sidhu Translator Dispatching Logo" class="logo-img" />
+      <div>
+        <h1>Sidhu Translator Dispatching <span class="pa-tag">English ↔ ਪੰਜਾਬੀ</span></h1>
+        <p class="subtitle">Live Broker Call Translator &amp; Truck Dispatching Assistant</p>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="voiceSelect" class="select-input compact-select" title="Choose Natural Voice">
+        <option value="">Auto Best Voice</option>
+      </select>
+      <select id="scriptSelect" class="select-input compact-select" title="Output Script">
+        <option value="roman">WhatsApp Punjabi (ABC)</option>
+        <option value="gurmukhi">Gurmukhi (ਪੰਜਾਬੀ)</option>
+      </select>
+      <button id="themeToggleBtn" class="icon-btn theme-btn" title="Toggle Light / Dark Mode">🌙 Dark</button>
+      <div class="zoom-controls" title="Adjust Text Size">
+        <button id="zoomOutBtn" class="icon-btn" aria-label="Decrease text size">A-</button>
+        <span id="zoomLabel">100%</span>
+        <button id="zoomInBtn" class="icon-btn" aria-label="Increase text size">A+</button>
+      </div>
+      <div id="statusBadge" class="status idle">
+        <span class="dot"></span>
+        <span id="statusText">Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="live">🎙️ Live Translator</button>
+    <button class="tab" data-tab="replies">📞 Broker Replies</button>
+    <button class="tab" data-tab="dict">📖 Dispatch Dictionary</button>
+    <button class="tab" data-tab="help">💡 Call Audio Setup</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: LIVE TRANSLATOR -->
+    <section id="tab-live" class="tab-panel active">
+      <div class="action-bar">
+        <button id="startStopBtn" class="btn primary">
+          <span class="btn-icon">🎙️</span>
+          <span id="startStopText">Start Listening</span>
+        </button>
+        <select id="directionSelect" class="select-input" title="Translation Direction">
+          <option value="en-pa">English → Punjabi (WhatsApp Style)</option>
+          <option value="pa-en">Punjabi → English (Build Reply)</option>
+        </select>
+        <button id="clearBtn" class="btn ghost">Clear</button>
+      </div>
+
+      <div id="browserWarn" class="alert hidden"></div>
+
+      <div class="live-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span id="sourceLabel">🔊 Spoken / Input Text (English)</span>
+            <button id="copySourceBtn" class="mini-btn">Copy</button>
+          </div>
+          <div id="liveInterim" class="interim-text"></div>
+          <textarea id="manualInput" placeholder="Speak into mic or paste/type an English or Punjabi sentence here..."></textarea>
+          <div class="panel-footer">
+            <button id="translateManualBtn" class="btn small">Translate Now</button>
+          </div>
+        </div>
+
+        <div class="panel highlight-panel">
+          <div class="panel-header">
+            <span id="targetLabel">Punjabi Translation (WhatsApp Style)</span>
+            <div class="panel-actions">
+              <label class="auto-speak-toggle" title="Automatically speak every translation aloud">
+                <input type="checkbox" id="autoSpeakToggle" />
+                Auto-Speak
+              </label>
+              <button id="speakTargetBtn" class="mini-btn">🔊 Speak</button>
+              <button id="copyTargetBtn" class="mini-btn">Copy</button>
+            </div>
+          </div>
+          <div id="translationOutput" class="translation-output">Click "Start Listening" or type a sentence on the left to see the live Punjabi translation here.</div>
+          <div id="detectedTermsBox" class="detected-terms hidden">
+            <div class="detected-title">📘 Detected Dispatch Terms (Detailed Punjabi Meaning):</div>
+            <div id="detectedTermsList" class="detected-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel history-panel">
+        <div class="panel-header">
+          <span>🕘 Conversation History</span>
+          <span id="historyCount" class="count-pill">0</span>
+        </div>
+        <div id="historyList" class="history-list">
+          <div class="empty-state">No sentences translated yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUICK BROKER REPLIES -->
+    <section id="tab-replies" class="tab-panel">
+      <div class="section-intro">
+        Click <strong>"🔊 Speak"</strong> on any sentence to hear the English pronunciation, or <strong>"Copy"</strong> to paste it into an email or chat.
+      </div>
+      <div id="repliesGrid" class="replies-grid"></div>
+    </section>
+
+    <!-- TAB 3: DETAILED DISPATCH DICTIONARY -->
+    <section id="tab-dict" class="tab-panel">
+      <div class="search-row">
+        <input id="dictSearch" type="search" placeholder="Search any term... e.g. Rate Con, Detention, TONU, Reefer, MC" />
+        <select id="dictCategory" class="select-input">
+          <option value="all">All Categories</option>
+          <option value="basics">Basics</option>
+          <option value="docs">Documents</option>
+          <option value="money">Pay &amp; Charges</option>
+          <option value="equipment">Trucks &amp; Trailers</option>
+          <option value="rules">Rules &amp; Safety</option>
+        </select>
+      </div>
+      <div id="dictStats" class="dict-stats"></div>
+      <div id="dictGrid" class="dict-grid"></div>
+    </section>
+
+    <!-- TAB 4: CALL AUDIO SETUP HELP -->
+    <section id="tab-help" class="tab-panel">
+      <div class="help-card">
+        <h3>🎧 How to Translate Live Broker Calls</h3>
+        <ol>
+          <li><strong>Easy Method (Phone Speaker):</strong> Put the broker call on phone speaker near your laptop microphone, then click <strong>"Start Listening"</strong>.</li>
+          <li><strong>Emails &amp; Texts:</strong> Copy any broker email and paste it into the left box on the <em>Live Translator</em> tab — you'll get the Punjabi translation plus detailed explanations of trucking terms.</li>
+          <li><strong>Cleanest Audio (Laptop Calls):</strong> If you take calls directly on your laptop, set <strong>Stereo Mix</strong> or <em>VB-Cable</em> as your microphone input in Windows Sound Settings.</li>
+          <li><strong>While Speaking:</strong> If a broker talks too fast, open <em>Broker Replies</em> and use <em>"Sorry, I didn't catch that. Could you please speak slowly?"</em></li>
+        </ol>
+      </div>
+      <div class="help-card">
+        <h3>⚡ Good to Know</h3>
+        <p><strong>Broker Replies</strong> and the <strong>Dispatch Dictionary</strong> work 100% offline. Live voice recognition and live translation require an internet connection and work best in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> (allow Microphone permission when prompted).</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="terms.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
